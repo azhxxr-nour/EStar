@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Stars Explorer</title>
+  <style>
+    :root{
+      --bg:#050816; --accent:#60a5fa; --text:#e6eef8; --muted:#a9c0df;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:linear-gradient(180deg,#371166,#071a2e);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+    h1{font-size:2.5rem;margin-bottom:0.5rem}
+    p{color:var(--muted);margin-bottom:1.5rem}
+    button{background:var(--accent);color:white;border:none;padding:14px 26px;font-size:1rem;border-radius:10px;cursor:pointer;transition:background .3s, transform .2s}
+    button:hover{background:#3b82f6;transform:scale(1.05)}
+    main{display:none;max-width:1100px;width:100%;padding:18px;margin-top:20px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+    .card{background:rgba(255,255,255,0.05);border-radius:12px;padding:12px;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform .18s ease}
+    .card:hover{transform:scale(1.04)}
+    .planet-img{width:100%;height:120px;object-fit:cover;border-radius:10px}
+    .planet-name{margin-top:10px;font-weight:600}
+    .planet-sub{font-size:0.85rem;color:var(--muted);margin-top:6px}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.7);display:flex;align-items:center;justify-content:center;padding:20px;z-index:40}
+    .modal{background:linear-gradient(180deg,#07102a,#0b1630);border-radius:14px;max-width:900px;width:100%;padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .modal img{width:100%;height:320px;object-fit:contain;border-radius:10px}
+    .close{background:none;border:0;color:var(--muted);font-size:1rem;cursor:pointer}
+    @media(max-width:720px){.modal{grid-template-columns:1fr;}.modal img{height:220px}}
+    /* Logo container */
+    .logo-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between; /* logo left, optional nav right */
+      padding: 10px 20px;
+      background: transparent;
+    }
+
+    /* Logo image */
+    .logo-container img {
+      height: 250px; /* adjust size as needed */
+      width: auto;
+    }
+
+    /* Optional site name next to logo */
+    .site-name {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #dcb7ef;
+      margin-right: 10px; /* space between logo and name */
+    }
+
+    @media(max-width: 720px) {
+      .logo-container {
+        flex-direction: column;
+        align-items: center;
+      }
+      .site-name {
+        margin-right: 0;
+        margin-top: 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+    <header class="logo-container">
+    <img src="logo.jpeg.png" alt="شعار الموقع">
+    <div class="site-name">مستكشف النجوم</div>
+  </header>
+  <section id="home">
+    <h1></h1>
+    <p>استكشف الحقائق عن النجوم المجاورة. انقر أدناه لبدء رحلتك.</p>
+    <button id="exploreBtn">استكشاف النجوم🚀</button>
+  </section>
+
+  <main id="planetSection">
+    <h2 style="margin-bottom:16px"></h2>
+    <section class="grid" id="planetGrid"></section>
+  </main>
+
+  <div id="modalRoot" style="display:none"></div>
+
+  <script>
+    const exploreBtn=document.getElementById('exploreBtn');
+    const home=document.getElementById('home');
+    const planetSection=document.getElementById('planetSection');
+    exploreBtn.onclick=()=>{home.style.display='none';planetSection.style.display='block';window.scrollTo({top:0,behavior:'smooth'});};
+
+    const planets=[
+      {name:'Aldebaran – الدبران',sub:'',img:'Aldebaran.jpeg',desc:'الدَّبَرانُ (بالإنجليزية: Aldebaran) ومن أسمائه المِجْدَح والتويبع وعين الثور، نجم ضمن برج الثور. وهو نجم وصل إلي مرحلة تطوره الأخيرة كعملاق أحمر. تتسم تلك المرحلة من عمر النجم بأن معظم ما كان يحتويه من الهيدروجين في قلبه يكون قد تحول إلى هيليوم، وبدأ الهيليوم بدوره في التحول إلى كربون بواسطة تفاعل يسمى تفاعل ألفا الثلاثي ويكون ذلك مصحوبا بارتفاع كبير في درجة الحرارة حيث تبلع نحو100 مليون درجة كلفن.',mass:'3.30×10²³ kg',radius:'2 439 km'},
+      {name:'Arcturus – السماك الرامح',sub:'',img:'Arcturus.jpeg',desc:'السِّماك الرَّامح في الفلك (بالإنجليزية: Arcturus) هو نجم في كوكبة العواء التي تسطع جليًا في سماء الربيع. يعتبر هذا النجم عملاق أحمر وتبلغ شدة ضيائه أكبر 200 مرة من الضياء الشمسي ويبلغ قطره نحو 22 ضعفا لقطر الشمس، وهو أقرب النجوم من هذا النوع إلينا. ولذلك فهو اشد النجوم تألقًا في نصف الكرة السماوية الشمالي ورابع نجم تألقا من بين جميع النجوم.',mass:'4.87×10²⁴ kg',radius:'6 052 km'},
+      {name:'Betelgeuse – منكب الجوزاء',sub:'',img:'Betelgeuse.jpeg',desc:'منكب الجوزاء أو يد الجوزاء (محرفًا بالإنجليزية إلى Betelgeuse) هو عادةً النجم العاشر الأكثر سطوعًا في سماء الليل، ويلي الرجل الجبار ليكون ثاني ألمع نجم في كوكبة الجبار التي تعرف في التراث العربي بالجوزاء وهي غير برج التوأمين، إذ شبهتها العرب بامرأة تتوسط السماء وتحمل قوسا تصوبه نحو الأسد شرقا.',mass:'5.97×10²⁴ kg',radius:'6 371 km'},
+      {name:'Canopus – سهيل',sub:'',img:'Canopus.jpeg',desc:'في علم الفلك، سُهَيْل أو سُهيل اليَّمَانِيّ تمييزًا عن النجوم التي تحمل نفس الاسم، هو الاسم العربي لنجم ألفا الجؤجؤ  (بالإنجليزية: Alpha Carinae أو α Carinae، وهي تسمية باير)، واسمه اللاتيني كانوبوس (باللاتينية: Canopus)، وهو ألمع نجم في مجموعة النجوم المكونة لكوكبة الجؤجؤ، وثاني ألمع نجم في السماء ليلًا بعد الشعرى اليمانية.',mass:'6.42×10²³ kg',radius:'3 390 km'},
+      {name:'Capella – العيوق',sub:'',img:'Capella.jpeg',desc:'العَيُّوق في الفلك (بالإنجليزية: Capella أو α Aurigae) هو نظام نجوم شديد التألق في كوكبة ممسك الأعنة وهو من أشد نجوم كوكبة ممسك الأعنة سطوعا ونجده في قائمة أشد النجوم سطوعا.',mass:'1.90×10²⁷ kg',radius:'69 911 km'},
+      {name:'Procyon – الشعرى الشامية',sub:'',img:'Procyon.jpeg',desc:'الشعرى الشامية في الفلك (بالإنجليزية: Procyon أو α Canis Minoris) هو أشد نجوم كوكبة الكلب الأصغر تألقا وأحد أعضاء قائمة أشد النجوم سطوعا. كان معروفا عند قدماء المصريين الذين أسموه «إمي خت سوبدت». يبلغ بعده عنا نحو 4و11 سنة ضوئية وهو بذلك من أقرب النجوم إلينا وهو يشرق في السماء قبل ظهور الشعرى اليمانية.',mass:'5.68×10²⁶ kg',radius:'58 232 km'},
+      {name:'Regulus – قلب الأسد',sub:'',img:'Regulus.jpeg',desc:'قلب الأسد (بالإنجليزية: Regulus أو Alpha Leonis أو α Leonis، وتُختصر إلى Alpha Leo أو α Leo) هو ألمع نجوم كوكبة الأسد على الإطلاق، وهو أيضاً النجم الحادي والعشرين (21) من حيث اللمعان في السماء (في كلا نصفي الكرة الأرضية) حيث يبلغ قدره 1,35 ويبعد عنا 79 سنة ضوئية.',mass:'8.68×10²⁵ kg',radius:'25 362 km'},
+      {name:'Rigel – رجل الجبار',sub:'',img:'Rigel.jpeg',desc:'رجل الجبار أو بيتا الجبار (بالإنجليزية: β Orionis) هو ألمع نجم في كوكبة الجبار وسادس أكثر النجوم لمعانًا في سمائنا ويبلغ قدره الظاهري 0.18، وله لاحقة بيتا وفق تسمية باير.',mass:'1.02×10²⁶ kg',radius:'24 622 km'},
+      {name:'Vega – النسر الواقع',sub:'',img:'Vega.jpeg',desc:'Vega – النسر الواقع',mass:'1.31×10²² kg',radius:'1 188 km'}
+    ];
+
+    const grid=document.getElementById('planetGrid');
+    const modalRoot=document.getElementById('modalRoot');
+
+    planets.forEach(p=>{
+      const card=document.createElement('div');
+      card.className='card';
+      card.innerHTML=`<img class='planet-img' src='${p.img}' alt='${p.name}'><div class='planet-name'>${p.name}</div><div class='planet-sub'>${p.sub}</div>`;
+      card.onclick=()=>show(p);
+      grid.appendChild(card);
+    });
+
+    function show(p){
+      modalRoot.style.display='block';
+      modalRoot.innerHTML=`
+        <div class='modal-backdrop' onclick='closeModal(event)'>
+          <div class='modal' onclick='event.stopPropagation()'>
+            <div><img src='${p.img}' alt='${p.name}'></div>
+            <div>
+              <h2>${p.name}</h2>
+              <p>${p.desc}</p>
+              <p><b>الكتلة :</b> ${p.mass}<br><b>نصف القطر :</b> ${p.radius}</p>
+              <button class='close' onclick='closeModal(event)'>Close ✕</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function closeModal(e){modalRoot.style.display='none';modalRoot.innerHTML='';}
+  </script>
+</body>
+</html>
